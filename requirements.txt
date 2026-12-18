@@ -1,0 +1,6 @@
+streamlit>=1.68,<2.0
+pandas>=2.0,<4.0
+numpy
+openpyxl
+psycopg2-binary
+tzdata

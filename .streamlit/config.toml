@@ -1,0 +1,28 @@
+# Tema visual: as cores da logo da Templum Fight (preto, vermelho e branco).
+# O Streamlit lê este arquivo sozinho ao iniciar o app.
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#CC2227"
+backgroundColor = "#0B0B0C"
+secondaryBackgroundColor = "#1A1A1D"
+textColor = "#F5F5F5"
+linkColor = "#F0565B"
+borderColor = "#2E2E33"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#1A1A1D"
+dataframeBorderColor = "#2E2E33"
+chartCategoricalColors = ["#CC2227", "#F5F5F5"]
+
+[theme.sidebar]
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#17171A"
+textColor = "#F5F5F5"
+primaryColor = "#CC2227"
+borderColor = "#2E2E33"

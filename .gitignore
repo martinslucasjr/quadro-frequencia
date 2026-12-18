@@ -1,0 +1,9 @@
+# Banco local (SQLite) e os arquivos auxiliares dele: seus dados não vão para o GitHub.
+*.db
+*.db-*
+# Senhas e chaves ficam só nos Secrets do Streamlit Cloud, nunca no GitHub.
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
