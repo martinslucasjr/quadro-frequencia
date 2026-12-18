@@ -86,3 +86,29 @@ def test_copia(banco):
     copia = banco.dados_para_copia()
     assert set(copia) == {"Alunos", "Turmas", "Alunos por turma", "Graduações", "Presenças"}
     assert len(copia["Turmas"]) == 12
+
+
+def test_cadastro_em_massa(banco):
+    t = banco.obter_turmas()["id"].tolist()
+    regs = [
+        {"nome": " Ana  Souza ", "turma_ids": [t[0], t[0], t[4]], "faixa": "Azul", "graus": 2,
+         "data_graduacao": date(2025, 8, 1), "observacoes": "Joelho"},
+        {"nome": "Bruno Lima", "turma_ids": [], "faixa": "Branca", "graus": 0, "data_graduacao": None},
+        {"nome": "Carla", "turma_ids": [999999], "faixa": None, "graus": None},  # turma que não existe
+    ]
+    assert banco.criar_alunos_lote(regs) == 3
+    alunos = banco.obter_alunos().set_index("nome")
+    assert list(alunos.index) == ["Ana Souza", "Bruno Lima", "Carla"]
+    assert alunos.loc["Ana Souza", "faixa"] == "Azul" and alunos.loc["Ana Souza", "graus"] == 2
+    assert alunos.loc["Ana Souza", "ultima_graduacao"] == "2025-08-01"
+    assert alunos.loc["Ana Souza", "turma_ids"] == sorted({t[0], t[4]}, key=t.index)
+    assert alunos.loc["Carla", "faixa"] == "Branca" and alunos.loc["Carla", "turma_ids"] == []
+    assert banco.criar_alunos_lote([]) == 0
+
+
+def test_cadastro_em_massa_confere_tudo_antes(banco):
+    with pytest.raises(banco.ErroDeDados, match="Davi"):
+        banco.criar_alunos_lote([{"nome": "Elisa", "faixa": "Azul"}, {"nome": "Davi", "faixa": "Azul", "graus": 7}])
+    with pytest.raises(banco.ErroDeDados):
+        banco.criar_alunos_lote([{"nome": "  ", "faixa": "Azul"}])
+    assert banco.obter_alunos().empty  # nenhum entrou

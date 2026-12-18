@@ -10,7 +10,15 @@ Streamlit + Supabase (PostgreSQL), senha única do professor.
   aluno de outra turma (reposição ou aula experimental).
 - **Ficha da turma:** o mês inteiro, alunos nas linhas e dias de aula nas colunas, com a
   graduação, a data da última graduação e o total. Corrige qualquer dia e baixa em Excel.
-- **Alunos:** lista com busca e filtro por turma, e o cadastro de aluno novo.
+- **Alunos:** lista com busca e filtro por turma, o cadastro de um aluno e o cadastro em massa,
+  do mesmo jeito da Lista de SKUs do Makk Parts:
+  - **Vários:** cole uma lista de nomes (um por linha, como vem de uma coluna do Excel ou do
+    WhatsApp) e escolha turma, faixa e graus que valem para todos. Nome que já está no app:
+    o app pergunta se entra de novo (pode ser outra pessoa com o mesmo nome).
+  - **Planilha:** envie um .xlsx com um aluno por linha (há um modelo para baixar). O app acha
+    as colunas pelo título (Nome, Turma, Faixa ou Graduação, Graus, Data da última graduação),
+    mostra uma prévia com avisos e só grava quando você confirma. A ficha de papel passada
+    para o Excel, com uma aba por turma, também funciona. Ninguém que já está no app é mudado.
 - **Ficha do aluno:** faixa e graus, aulas desde a última graduação, aulas por mês,
   histórico de graduações e edição dos dados.
 - **Turmas:** horário e dias da semana de cada turma, mais a turma particular.

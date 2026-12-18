@@ -787,6 +787,36 @@ def criar_aluno(nome, turma_ids, faixa, graus=0, data_graduacao=None, observacoe
     return aluno_id
 
 
+@gravacao
+def criar_alunos_lote(registros):
+    """Cadastra vários alunos numa ida só ao banco (lista colada ou planilha). Devolve quantos entraram.
+
+    registros: dicionários com nome, turma_ids, faixa, graus, data_graduacao e observacoes.
+    Tudo é conferido antes de gravar: se um aluno tiver problema, nenhum entra.
+    """
+    prontos = []
+    for reg in registros:
+        nome = _nome_aluno(reg.get("nome"))
+        try:
+            graus = _conferir_faixa(reg.get("faixa") or "Branca", reg.get("graus") or 0)
+        except ErroDeDados as erro:
+            raise ErroDeDados(f"{nome}: {erro}") from None
+        prontos.append((nome, sorted({int(t) for t in reg.get("turma_ids") or []}), reg.get("faixa") or "Branca",
+                        graus, _data_iso(reg.get("data_graduacao")), _texto(reg.get("observacoes"))))
+    if not prontos:
+        return 0
+    momento = agora()
+    with conectar() as conn:
+        turmas_validas = {int(linha["id"]) for linha in conn.execute("SELECT id FROM turmas").fetchall()}
+        for nome, turma_ids, faixa, graus, data_grad, obs in prontos:
+            aluno_id = conn.inserir("INSERT INTO alunos (nome, observacoes, criado_em) VALUES (?, ?, ?)",
+                                    (nome, obs, momento))
+            _gravar_turmas_do_aluno(conn, aluno_id, [t for t in turma_ids if t in turmas_validas])
+            conn.execute("INSERT INTO graduacoes (aluno_id, data, faixa, graus, anotacoes, criado_em) "
+                         "VALUES (?, ?, ?, ?, ?, ?)", (aluno_id, data_grad, faixa, graus, "Cadastro", momento))
+    return len(prontos)
+
+
 def nome_repetido(nome, ignorar_id=None):
     """True se já existe aluno com o mesmo nome (sem diferenciar maiúsculas)."""
     nome = re.sub(r"\s+", " ", _texto(nome)).lower()

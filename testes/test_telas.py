@@ -68,3 +68,45 @@ def test_salvar_chamada_pela_tela(banco):
     next(b for b in at.button if b.label == "Salvar chamada").click().run()
     assert not at.exception
     assert banco.presentes_no_dia(turma, dia) == {a}
+
+
+def _aba_varios(at):
+    return next(t for t in at.tabs if "Vários" in t.label)
+
+
+def test_cadastro_em_massa_pela_tela(banco):
+    turma = int(banco.obter_turmas()["id"].iloc[3])
+    at = _logado(banco)
+    at.run()
+    at.switch_page("paginas/alunos.py").run()
+    aba = _aba_varios(at)
+    aba.text_area[0].input("Nome\nAna Souza\nBruno Lima\nana souza").run()
+    aba = _aba_varios(at)
+    assert any("2 nomes reconhecidos" in m.value for m in aba.markdown)
+    aba.multiselect[0].select(turma).run()
+    aba = _aba_varios(at)
+    aba.selectbox[0].set_value("Azul").run()
+    aba = _aba_varios(at)
+    next(b for b in aba.button if b.label.startswith("Cadastrar 2")).click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    alunos = banco.obter_alunos()
+    assert sorted(alunos["nome"]) == ["Ana Souza", "Bruno Lima"]
+    assert set(alunos["faixa"]) == {"Azul"}
+    assert all(ids == [turma] for ids in alunos["turma_ids"])
+    assert _aba_varios(at).text_area[0].value == ""  # campos limpos
+
+
+def test_cadastro_em_massa_pergunta_sobre_nome_repetido(banco):
+    banco.criar_aluno("Ana Souza", [], "Branca", 0)
+    at = _logado(banco)
+    at.run()
+    at.switch_page("paginas/alunos.py").run()
+    _aba_varios(at).text_area[0].input("Ana Souza\nBruno Lima").run()
+    aba = _aba_varios(at)
+    assert any("1 já está no app" in m.value for m in aba.markdown)
+    next(b for b in aba.button if b.label.startswith("Cadastrar 2")).click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    # A janela pergunta: cadastra só o novo
+    next(b for b in at.button if b.label.startswith("Só os novos")).click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert sorted(banco.obter_alunos()["nome"]) == ["Ana Souza", "Bruno Lima"]
